@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+  engineType = "binary"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int     @id @default(autoincrement())
+  name     String
+  phone   String  @unique
+  email    String  @unique
+  password String
+  order    Order[]
+}
+
+model Order {
+  id       Int       @id @default(autoincrement())
+  delivery Boolean   @default(false)
+  authorId Int
+  author   User      @relation(fields: [authorId], references: [id])
+  adress   Adress[]  @relation("AdressToOrder")
+  product  Product[] @relation("OrderToProduct")
+}
+
+model Product {
+  id         Int      @id @default(autoincrement())
+  name       String
+  price      Float
+  created_at DateTime @default(now())
+  orders     Order[]  @relation("OrderToProduct")
+}
+
+model Adress {
+  id         Int      @id @default(autoincrement())
+  street     String
+  city       String
+  postalCode String
+  phone      String
+  created_at DateTime @default(now())
+  orders     Order[]  @relation("AdressToOrder")
+}
+
+model Shop {
+  id         Int      @id @default(autoincrement())
+  name       String
+  location   String?
+  contact    String?
+  created_at DateTime @default(now())
+  sales      Sale[]
+}
+
+model Production {
+  id         Int      @id @default(autoincrement())
+  date       String
+  name       String?
+  bottles    Int
+  cost       Float
+  created_at DateTime @default(now())
+  sales      Sale[]   @relation("ProductionSales")
+}
+
+model Sale {
+  id         Int        @id @default(autoincrement())
+  date       String
+  shop_id    Int
+  product_id Int
+  bottles    Int
+  price      Float
+  created_at DateTime   @default(now())
+  product    Production @relation("ProductionSales", fields: [product_id], references: [id])
+  shop       Shop       @relation(fields: [shop_id], references: [id])
+
+  @@index([shop_id])
+  @@index([product_id])
+}
+
+model CostTemplate {
+  id              Int      @id @default(autoincrement())
+  name            String
+  oil_price       Float
+  booster_price   Float
+  fixative_price  Float
+  alcohol_price   Float
+  oil_amount      Float
+  booster_amount  Float
+  fixative_amount Float
+  alcohol_amount  Float
+  bottle_cost     Float
+  packet_cost     Float
+  selling_price   Float
+  total_fragrance Float
+  bottle_size     Float
+  created_at      DateTime @default(now())
+}
