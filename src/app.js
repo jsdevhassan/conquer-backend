@@ -17,7 +17,7 @@ app.use(express.json())
 app.use(morgan("dev"))
 
 app.get("/", (req, res) => {
-    res.send("Welcome to the API")
+    res.send("Hello world!")
 })
 
 app.use("/api/users", userRoutes)
